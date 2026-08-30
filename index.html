@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeritorIA · Memoria de sexenio de investigación</title>
+<meta name="description" content="Prepara la solicitud de sexenio de investigación (CNEAI-ANECA): selecciona aportaciones, recupera indicadores normalizados de OpenAlex, redacta la narrativa de indicios de relevancia e impacto y audita los requisitos formales. Universidad Miguel Hernández de Elche.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f7f7f5;
+  --surface:#ffffff;
+  --border:#e4e3df;
+  --border-strong:#cccbc6;
+  --text:#1a1916;
+  --muted:#7a7872;
+  --inv:#126649;
+  --inv-soft:#eaf3ef;
+  --warn:#b83a0c;
+  --warn-soft:#fdf0ea;
+  --ok:#126649;
+  --info:#1a4fd8;
+  --info-soft:#eef2fd;
+  --radius:8px;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+
+/* ---------- HEADER ---------- */
+header{background:#1a1916;color:#fff;padding:26px 24px 0}
+.hwrap{max-width:1120px;margin:0 auto}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.brand h1{font-family:'Sora',sans-serif;font-size:1.65rem;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.brand h1 span{color:#4fb890}
+.brand p{color:#96948e;font-size:.85rem;margin-top:4px;max-width:560px}
+.hmeta{display:flex;gap:22px;flex-wrap:wrap;text-align:right}
+.hmeta div{min-width:64px}
+.hmeta b{font-family:'Sora',sans-serif;font-size:1.15rem;font-weight:700;display:block}
+.hmeta small{font-size:.63rem;text-transform:uppercase;letter-spacing:.1em;color:#75736e}
+.hmeta .bad b{color:#ff9d7a}
+.hmeta .good b{color:#4fb890}
+
+nav{display:flex;gap:2px;margin-top:22px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:transparent;border:0;border-bottom:2px solid transparent;color:#8d8b85;font:600 .82rem/1 'Inter',sans-serif;padding:12px 15px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px;transition:color .15s,border-color .15s}
+nav button:hover{color:#ddd}
+nav button.active{color:#fff;border-bottom-color:#4fb890}
+nav button i{font-size:1rem}
+nav .badge{background:#33322d;color:#c9c7c1;border-radius:99px;font-size:.65rem;padding:1px 6px;font-weight:700}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1120px;margin:0 auto;padding:26px 24px 90px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card>h2{font-family:'Sora',sans-serif;font-size:1.02rem;font-weight:700;letter-spacing:-.01em;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.card>h2 i{color:var(--inv)}
+.card>p.hint{color:var(--muted);font-size:.83rem;margin-bottom:16px;max-width:74ch}
+
+.eyebrow{font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+
+/* ---------- FORM ---------- */
+.grid{display:grid;gap:13px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+label{display:block;font-size:.73rem;font-weight:600;color:#4d4b46;margin-bottom:5px;letter-spacing:.01em}
+input[type=text],input[type=number],input[type=password],input[type=url],select,textarea{
+  width:100%;font:400 .87rem/1.45 'Inter',sans-serif;color:var(--text);
+  background:#fdfdfc;border:1px solid var(--border-strong);border-radius:6px;padding:8px 10px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--inv);box-shadow:0 0 0 3px var(--inv-soft)}
+textarea{resize:vertical;min-height:82px;font-family:'Inter',sans-serif}
+select{cursor:pointer}
+.help{font-size:.72rem;color:var(--muted);margin-top:4px}
+
+a.btn{text-decoration:none}
+.btn{font:600 .83rem/1 'Inter',sans-serif;border-radius:6px;padding:9px 15px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,opacity .15s}
+.btn-primary{background:var(--inv);color:#fff}
+.btn-primary:hover{background:#0e5139}
+.btn-ghost{background:transparent;color:#3d3b37;border-color:var(--border-strong)}
+.btn-ghost:hover{background:#f0efec}
+.btn-danger{background:transparent;color:var(--warn);border-color:#e8cfc3}
+.btn-danger:hover{background:var(--warn-soft)}
+.btn-sm{font-size:.75rem;padding:6px 11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.spacer{flex:1}
+
+/* ---------- CHIPS ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.72rem;font-weight:500;border:1px solid var(--border-strong);border-radius:99px;padding:4px 10px;cursor:pointer;background:#fdfdfc;user-select:none;transition:all .13s}
+.chip:hover{border-color:var(--inv)}
+.chip.on{background:var(--inv);border-color:var(--inv);color:#fff}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:600;border-radius:4px;padding:3px 7px;letter-spacing:.02em}
+.t-ord{background:var(--info-soft);color:var(--info)}
+.t-ext{background:#f4eefb;color:#6429a8}
+.t-ok{background:var(--inv-soft);color:var(--inv)}
+.t-bad{background:var(--warn-soft);color:var(--warn)}
+.t-neutral{background:#f0efec;color:#5c5a55}
+
+/* ---------- APORTACIÓN CARD ---------- */
+.ap{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:var(--radius);padding:15px 17px;margin-bottom:11px;transition:border-color .15s}
+.ap.sel-p{border-left-color:var(--inv)}
+.ap.sel-s{border-left-color:#c8a415}
+.ap-head{display:flex;gap:13px;align-items:flex-start}
+.ap-slot{font-family:'Sora',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.05em;color:var(--muted);white-space:nowrap;padding-top:2px;min-width:34px}
+.ap-body{flex:1;min-width:0}
+.ap-title{font-weight:600;font-size:.93rem;line-height:1.35;margin-bottom:3px}
+.ap-src{font-size:.79rem;color:var(--muted);margin-bottom:8px}
+.ap-metrics{display:flex;gap:16px;flex-wrap:wrap;margin:9px 0 4px;padding-top:9px;border-top:1px dashed var(--border)}
+.met{min-width:52px}
+.met b{font-family:'Sora',sans-serif;font-size:.98rem;font-weight:700;display:block;line-height:1.2}
+.met small{font-size:.62rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.met.na b{color:var(--border-strong)}
+.ap-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.score{font-family:'Sora',sans-serif;font-weight:800;font-size:1.5rem;line-height:1;text-align:right;min-width:52px}
+.score small{display:block;font-family:'Inter';font-size:.6rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+.bar{height:5px;background:#eceae6;border-radius:3px;overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:var(--inv);border-radius:3px;transition:width .4s}
+
+/* ---------- NOTICES ---------- */
+.notice{border-radius:6px;padding:11px 13px;font-size:.82rem;display:flex;gap:9px;align-items:flex-start;margin-bottom:12px;line-height:1.5}
+.notice i{font-size:1.05rem;flex-shrink:0;margin-top:1px}
+.n-warn{background:var(--warn-soft);color:#8c2d09;border:1px solid #f0d6c8}
+.n-ok{background:var(--inv-soft);color:#0d4d37;border:1px solid #c8e2d7}
+.n-info{background:var(--info-soft);color:#14389c;border:1px solid #d2ddfa}
+.n-muted{background:#f2f1ee;color:#54524d;border:1px solid var(--border)}
+
+.empty{text-align:center;padding:44px 20px;color:var(--muted)}
+.empty i{font-size:2.2rem;color:var(--border-strong);display:block;margin-bottom:10px}
+.empty p{font-size:.87rem;max-width:42ch;margin:0 auto 14px}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;background:rgba(26,25,22,.55);display:none;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;z-index:60}
+.modal.on{display:flex}
+.modal-box{background:var(--surface);border-radius:10px;width:100%;max-width:760px;padding:24px;margin:auto}
+.modal-box h3{font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:4px}
+.modal-box>p.hint{color:var(--muted);font-size:.82rem;margin-bottom:18px}
+fieldset{border:0;margin-bottom:18px}
+fieldset legend{font-size:.66rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;padding-top:14px;border-top:1px solid var(--border);width:100%}
+fieldset:first-of-type legend{border-top:0;padding-top:0}
+
+/* ---------- NARRATIVE ---------- */
+.narr{font-size:.87rem;line-height:1.62;white-space:pre-wrap;background:#fbfbfa;border:1px solid var(--border);border-radius:6px;padding:14px;min-height:70px}
+.counter{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-align:right;margin-top:5px}
+.counter.over{color:var(--warn);font-weight:600}
+.crit{font-size:.82rem;line-height:1.55;background:var(--warn-soft);border:1px solid #f0d6c8;border-radius:6px;padding:12px 14px;margin-top:10px;color:#7d2a08}
+.crit b{color:#5e1f06}
+
+/* ---------- AUDIT ---------- */
+.check{display:flex;gap:9px;align-items:flex-start;font-size:.83rem;padding:7px 0;border-bottom:1px solid #f0efec;line-height:1.5}
+.check:last-child{border-bottom:0}
+.check i{font-size:1.02rem;flex-shrink:0;margin-top:1px}
+.check i.pass{color:var(--ok)}
+.check i.fail{color:var(--warn)}
+.check i.warn{color:#c8891a}
+.check b{font-weight:600}
+.check span{color:var(--muted);display:block;font-size:.78rem}
+
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{text-align:left;font-size:.65rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding:0 9px 8px 0;font-weight:700;border-bottom:1px solid var(--border)}
+td{padding:9px 9px 9px 0;border-bottom:1px solid #f2f1ee;vertical-align:top}
+td.num{font-family:var(--mono);white-space:nowrap}
+
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+.btn-ghost .spin{border-color:rgba(0,0,0,.15);border-top-color:#3d3b37}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);background:#1a1916;color:#fff;font-size:.83rem;padding:11px 19px;border-radius:99px;z-index:90;transition:transform .28s cubic-bezier(.2,.9,.3,1.2);max-width:88vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+footer{border-top:1px solid var(--border);padding:22px 24px 40px;text-align:center;color:var(--muted);font-size:.76rem;line-height:1.7}
+footer a{color:var(--inv)}
+
+@media(max-width:620px){
+  header{padding-top:20px}
+  .hmeta{text-align:left}
+  main{padding:20px 15px 70px}
+  .card{padding:16px}
+  .ap-head{flex-wrap:wrap}
+  .score{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="htop">
+      <div class="brand">
+        <h1>Meritor<span>IA</span></h1>
+        <p>Prepara la memoria del sexenio de investigación: elige las aportaciones, recupera indicadores normalizados, redacta los indicios de relevancia e impacto y comprueba los requisitos formales antes de enviar.</p>
+      </div>
+      <div class="hmeta">
+        <div><b id="hPrin">0<span style="color:#75736e">/5</span></b><small>Principales</small></div>
+        <div><b id="hSust">0<span style="color:#75736e">/2</span></b><small>Sustitutorias</small></div>
+        <div id="hExtWrap"><b id="hExt">0</b><small>Extraordinarias</small></div>
+        <div id="hAvisoWrap"><b id="hAviso">—</b><small>Avisos</small></div>
+      </div>
+    </div>
+    <nav>
+      <button data-view="ajustes" class="active"><i class="ti ti-settings"></i>Ajustes</button>
+      <button data-view="aportaciones"><i class="ti ti-stack-2"></i>Aportaciones <span class="badge" id="nAp">0</span></button>
+      <button data-view="seleccion"><i class="ti ti-list-numbers"></i>Selección</button>
+      <button data-view="narrativa"><i class="ti ti-writing"></i>Narrativa</button>
+      <button data-view="auditoria"><i class="ti ti-shield-check"></i>Auditoría</button>
+      <button data-view="memoria"><i class="ti ti-file-text"></i>Memoria</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ AJUSTES ============ -->
+<section class="view active" id="v-ajustes">
+  <div class="card">
+    <h2><i class="ti ti-key"></i>Clave de OpenAI</h2>
+    <p class="hint">La clave se guarda solo en este navegador (<code>localStorage</code>) y viaja únicamente a la API de OpenAI. Nada se envía a ningún otro servidor.</p>
+    <div class="grid g2">
+      <div>
+        <label for="apiKey">Clave</label>
+        <input type="password" id="apiKey" placeholder="sk-...">
+      </div>
+      <div>
+        <label for="model">Modelo</label>
+        <select id="model">
+          <option value="gpt-4o-mini">gpt-4o-mini — rápido y económico</option>
+          <option value="gpt-4o">gpt-4o — redacción más cuidada</option>
+          <option value="gpt-4.1">gpt-4.1</option>
+          <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:13px"><button class="btn btn-primary btn-sm" id="saveKey"><i class="ti ti-device-floppy"></i>Guardar clave</button><span class="help" id="keyState"></span></div>
+  </div>
+
+  <div class="card">
+    <h2><i class="ti ti-user"></i>Solicitante y convocatoria</h2>
+    <p class="hint">El ORCID permite recuperar tus trabajos y calcular las citas excluyendo autocitas desde OpenAlex.</p>
+    <div class="grid g2">
+      <div><label for="cName">Nombre y apellidos</label><input type="text" id="cName" placeholder="Nombre Apellido Apellido"></div>
+      <div><label for="cOrcid">ORCID</label><input type="text" id="cOrcid" placeholder="0000-0000-0000-0000"></div>
+      <div><label for="cInst">Universidad o centro</label><input type="text" id="cInst" placeholder="Universidad Miguel Hernández de Elche"></div>
+      <div><label for="cArea">Área de conocimiento</label><input type="text" id="cArea" placeholder="265. Estadística e Investigación Operativa"></div>
+    </div>
+    <div class="grid g3" style="margin-top:13px">
+      <div>
+        <label for="cCampo">Campo de evaluación</label>
+        <select id="cCampo"></select>
+      </div>
+      <div><label for="cIni">Primer año del tramo</label><input type="number" id="cIni" min="1970" max="2100" placeholder="2020"></div>
+      <div><label for="cFin">Último año del tramo</label><input type="number" id="cFin" min="1970" max="2100" placeholder="2025"></div>
+    </div>
+    <div id="campoInfo" class="notice n-info" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card">
+    <h2><i class="ti ti-gavel"></i>Criterios de la convocatoria</h2>
+    <p class="hint">Los criterios cambian cada año. Pega aquí el texto de la resolución vigente para tu campo y la redacción se ajustará a él en lugar de a un baremo memorizado. Si lo dejas vacío se usan los criterios generales de la resolución de 10 de diciembre de 2025 (BOE-A-2025-26118) que trae la aplicación.</p>
+    <textarea id="cCriterios" rows="7" placeholder="Pega aquí la Sección I y el apartado de tu campo de la resolución vigente..."></textarea>
+    <div class="row" style="margin-top:11px">
+      <label style="margin:0"><input type="checkbox" id="cSoloTexto" style="width:auto;margin-right:6px">Usar exclusivamente el texto pegado</label>
+      <span class="spacer"></span>
+      <div style="max-width:190px">
+        <label for="cLimite">Límite de caracteres por narrativa</label>
+        <input type="number" id="cLimite" value="2000" min="300" max="8000">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><i class="ti ti-database"></i>Tus datos</h2>
+    <p class="hint">Todo se guarda en este navegador. Exporta el proyecto si vas a trabajar desde otro equipo.</p>
+    <div class="row">
+      <button class="btn btn-ghost btn-sm" id="expJson"><i class="ti ti-download"></i>Exportar proyecto (.json)</button>
+      <button class="btn btn-ghost btn-sm" id="impJson"><i class="ti ti-upload"></i>Importar proyecto</button>
+      <button class="btn btn-danger btn-sm" id="wipe"><i class="ti ti-trash"></i>Borrar todo</button>
+    </div>
+    <input type="file" id="fileJson" accept=".json" style="display:none">
+  </div>
+</section>
+
+<!-- ============ APORTACIONES ============ -->
+<section class="view" id="v-aportaciones">
+  <div class="card">
+    <h2><i class="ti ti-plus"></i>Añadir una aportación</h2>
+    <p class="hint">Con el DOI se recuperan los metadatos, las citas, el percentil de citación normalizado y el estado de acceso abierto desde OpenAlex y Crossref. Los datos recuperados quedan marcados como verificados y son los únicos que la redacción puede citar como cifras.</p>
+    <div class="row">
+      <div style="flex:1;min-width:230px"><input type="text" id="doiIn" placeholder="10.1016/j.ejor.2019.05.003 o https://doi.org/..."></div>
+      <button class="btn btn-primary" id="addDoi"><i class="ti ti-search"></i>Buscar por DOI</button>
+      <button class="btn btn-ghost" id="addManual"><i class="ti ti-edit"></i>Alta manual</button>
+    </div>
+    <div class="row" style="margin-top:11px">
+      <button class="btn btn-ghost btn-sm" id="importOrcid"><i class="ti ti-brand-orcid"></i>Traer mis trabajos del tramo desde ORCID</button>
+      <span class="help">Recupera de OpenAlex lo publicado entre los años del tramo para que elijas.</span>
+    </div>
+    <div id="orcidBox"></div>
+  </div>
+
+  <div class="row" style="margin-bottom:12px">
+    <div class="chips" id="filtros">
+      <span class="chip on" data-f="todas">Todas</span>
+      <span class="chip" data-f="principal">Principales</span>
+      <span class="chip" data-f="sustitutoria">Sustitutorias</span>
+      <span class="chip" data-f="ninguna">Sin asignar</span>
+      <span class="chip" data-f="extraordinaria">Extraordinarias</span>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn btn-ghost btn-sm" id="refreshAll"><i class="ti ti-refresh"></i>Actualizar indicadores</button>
+  </div>
+
+  <div id="apList"></div>
+</section>
+
+<!-- ============ SELECCIÓN ============ -->
+<section class="view" id="v-seleccion">
+  <div class="card">
+    <h2><i class="ti ti-list-numbers"></i>Qué cinco presentar</h2>
+    <p class="hint">La puntuación es orientativa y transparente: pesa el ajuste al tipo preferente de tu campo, el impacto normalizado, las citas sin autocitas, la ciencia abierta, tu papel en la autoría y lo completa que esté tu narrativa. No predice la resolución de la comisión; sirve para comparar candidatas entre sí.</p>
+    <div class="row"><button class="btn btn-primary" id="autoSel"><i class="ti ti-wand"></i>Proponer 5 principales y 2 sustitutorias</button><button class="btn btn-ghost" id="aiConjunto"><i class="ti ti-message-2"></i>Revisar el conjunto con IA</button></div>
+    <div id="selAviso"></div>
+  </div>
+  <div id="rankList"></div>
+  <div class="card" id="conjuntoBox" style="display:none">
+    <h2><i class="ti ti-bulb"></i>Lectura del conjunto</h2>
+    <div class="narr" id="conjuntoTxt"></div>
+  </div>
+</section>
+
+<!-- ============ NARRATIVA ============ -->
+<section class="view" id="v-narrativa">
+  <div class="card">
+    <h2><i class="ti ti-writing"></i>Indicios de relevancia e impacto</h2>
+    <p class="hint">Un texto por aportación. La redacción parte de lo que tú has escrito sobre la contribución y de las cifras verificadas; si un dato no consta, lo deja marcado como <code>[completar]</code> en vez de inventarlo. Revísalo siempre: la narrativa la firmas tú.</p>
+    <div class="row"><button class="btn btn-primary" id="genAll"><i class="ti ti-sparkles"></i>Redactar las pendientes</button><span class="help">Solo se redactan las aportaciones asignadas como principales o sustitutorias.</span></div>
+  </div>
+  <div id="narrList"></div>
+</section>
+
+<!-- ============ AUDITORÍA ============ -->
+<section class="view" id="v-auditoria">
+  <div class="card">
+    <h2><i class="ti ti-shield-check"></i>Requisitos formales</h2>
+    <p class="hint">Comprobaciones mecánicas sobre lo que has cargado: identificador persistente, depósito en repositorio, año dentro del tramo, papel en la autoría, declaración de uso de IA generativa y límite de aportaciones extraordinarias de tu campo.</p>
+    <div id="auditGlobal"></div>
+  </div>
+  <div id="auditList"></div>
+</section>
+
+<!-- ============ MEMORIA ============ -->
+<section class="view" id="v-memoria">
+  <div class="card">
+    <h2><i class="ti ti-file-text"></i>Documento de trabajo</h2>
+    <p class="hint">Reúne las aportaciones seleccionadas, sus indicadores y su narrativa en un documento para revisar en papel o para pegar en el formulario de la sede electrónica. No sustituye a la solicitud oficial.</p>
+    <div class="row">
+      <button class="btn btn-primary" id="expDocx"><i class="ti ti-file-type-docx"></i>Descargar .docx</button>
+      <button class="btn btn-ghost" id="expMd"><i class="ti ti-markdown"></i>Descargar .md</button>
+      <button class="btn btn-ghost" id="copyAll"><i class="ti ti-copy"></i>Copiar al portapapeles</button>
+    </div>
+  </div>
+  <div class="card"><div class="narr" id="memoriaPrev" style="max-height:560px;overflow:auto"></div></div>
+</section>
+
+</main>
+
+<footer>
+  MeritorIA · Fernando Borrás Rocher · Universidad Miguel Hernández de Elche<br>
+  Herramienta de apoyo sin valor oficial. Los criterios aplicables son los de la resolución vigente de la CNEAI publicada en el BOE.
+</footer>
+
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>
+/* ==========================================================================
+   MeritorIA — datos de referencia
+   Criterios: Resolución de 10 de diciembre de 2025, CNEAI (BOE-A-2025-26118).
+   Se usan como respaldo cuando el usuario no pega el texto de su convocatoria.
+   ========================================================================== */
+
+const CAMPOS = {
+  "0":   { n:"0. Interdisciplinar y multidisciplinar", maxExt:2,
+           pref:["articulo","libro","capitulo","patente","dataset","software","modeloML","congreso","desarrollo","obra"],
+           nota:"Debes justificar el carácter interdisciplinar de cada aportación, o respaldar una trayectoria multidisciplinar con al menos dos aportaciones en dos campos distintos. Se valora que deriven de proyectos interdisciplinares competitivos." },
+  "1":   { n:"1. Matemáticas y Física", maxExt:2, pref:["articulo","patente"],
+           nota:"Se valoran preferentemente los artículos científicos y las patentes." },
+  "2":   { n:"2. Química", maxExt:2, pref:["articulo","libro","capitulo","patente"],
+           nota:"Se valoran preferentemente artículos, libros y capítulos, y patentes." },
+  "3":   { n:"3. Biología Celular y Molecular y Ciencias Biomédicas básicas", maxExt:2, pref:["articulo","libro","capitulo","patente"],
+           nota:"Se valoran preferentemente artículos, libros y capítulos, y patentes." },
+  "4":   { n:"4. Medicina y Especialidades Sanitarias", maxExt:2, pref:["articulo","libro","capitulo","patente"],
+           nota:"Una de las extraordinarias puede ser caso clínico, short communication, revisión narrativa o scoping review. La revisión sistemática con metaanálisis cuenta como artículo de investigación, no como extraordinaria." },
+  "5":   { n:"5. Ciencias de la Naturaleza", maxExt:2, pref:["articulo","patente"],
+           nota:"Preferentemente artículos; libros, capítulos y series cartográficas solo excepcionalmente. Congresos, notas y cartas al editor únicamente en casos de relevancia excepcional." },
+  "6.1": { n:"6.1. Tecnologías Mecánicas y de la Producción", maxExt:3, pref:["patente","articulo","libro","capitulo"],
+           nota:"Entre las extraordinarias se valoran preferentemente los desarrollos tecnológicos, con nivel de madurez TRL superior a 5." },
+  "6.2": { n:"6.2. Ingenierías de la Comunicación, Computación y Electrónica", maxExt:3, pref:["articulo","patente"],
+           nota:"Entre las extraordinarias se valoran congresos acreditados, conjuntos de datos y desarrollos tecnológicos (software, hardware, modelos de aprendizaje automático) con evidencia equiparable a una patente." },
+  "6.3": { n:"6.3. Arquitectura, Ingeniería Civil, Construcción y Urbanismo", maxExt:4, pref:["patente","articulo","libro","capitulo"],
+           nota:"Entre las extraordinarias caben congresos acreditados, proyectos arquitectónicos o de ingeniería, desarrollos, exposiciones y comisariado, y creaciones artísticas." },
+  "7.1": { n:"7.1. Ciencias Sociales y Estudios de Género", maxExt:2, pref:["articulo","libro","capitulo"],
+           nota:"En Antropología y Comunicación pueden valorarse obras audiovisuales. Reseñas, notas y cartas al editor solo en casos excepcionales." },
+  "7.2": { n:"7.2. Ciencias del Comportamiento y de la Educación", maxExt:2, pref:["articulo","libro","capitulo"],
+           nota:"Las guías didácticas y publicaciones de innovación educativa sin vínculo explícito con resultados de investigación solo se valoran excepcionalmente." },
+  "8":   { n:"8. Ciencias Económicas y Empresariales", maxExt:2, pref:["articulo","libro","capitulo","patente"],
+           nota:"Se valoran preferentemente artículos, libros y capítulos, y patentes." },
+  "9":   { n:"9. Derecho", maxExt:1, pref:["libro","capitulo","articulo"],
+           nota:"Solo se acepta una aportación extraordinaria. Se valoran preferentemente los libros y capítulos, por delante de los artículos." },
+  "10":  { n:"10. Historia y Artes", maxExt:2, pref:["articulo","libro","capitulo"],
+           nota:"En las áreas de Artes las extraordinarias pueden llegar a cinco e incluir comisariado, obra premiada, proyectos de conservación, creación e interpretación y ediciones críticas." },
+  "11":  { n:"11. Filosofía, Filología y Lingüística", maxExt:2, pref:["libro","articulo","capitulo","edicion"],
+           nota:"Se valoran también las ediciones críticas y filológicas con aparato crítico, el comisariado de exposiciones y las traducciones especializadas, según el área." }
+};
+
+const TIPOS = {
+  articulo:"Artículo científico", libro:"Libro", capitulo:"Capítulo de libro",
+  patente:"Patente", dataset:"Conjunto de datos", software:"Programa de ordenador",
+  modeloML:"Modelo de aprendizaje automático", congreso:"Aportación a congreso",
+  desarrollo:"Desarrollo tecnológico", edicion:"Edición crítica o filológica",
+  obra:"Obra artística o audiovisual", otro:"Otra"
+};
+
+const CREDIT = ["Conceptualización","Curación de datos","Análisis formal","Adquisición de financiación",
+  "Investigación","Metodología","Administración del proyecto","Recursos","Software","Supervisión",
+  "Validación","Visualización","Redacción — borrador original","Redacción — revisión y edición"];
+
+const CRITERIOS_BASE = `Criterios generales (Sección I, Resolución CNEAI de 10 de diciembre de 2025):
+1. Se presentan cinco aportaciones principales, que pueden acompañarse de dos sustitutorias.
+2. Solo son valorables las aportaciones que contribuyen al progreso del conocimiento y presentan impacto científico o social. La narrativa de "indicios de relevancia e impacto" es la referencia de la evaluación: en ella se defiende el impacto científico (citas contextualizadas excluyendo autocitas, proyección nacional e internacional, proyectos que financiaron la investigación o derivaron de ella, cumplimiento de estándares de ética e integridad, premios, traducciones) y el impacto social (aportaciones al diseño de políticas públicas, soluciones a problemas sociales u otros aspectos relevantes).
+3. Debe hacerse un uso responsable de los indicadores cuantitativos, prefiriendo indicadores bibliométricos normalizados. La indexación de una revista es argumento complementario, nunca automático: prevalece la calidad intrínseca del contenido.
+4. Se valoran positivamente los resultados multidisciplinares e interdisciplinares.
+5. Las aportaciones en español o en lenguas cooficiales no pueden considerarse un demérito.
+6. Se requiere el depósito en repositorio de acceso abierto con identificador persistente (DOI, Handle, ARK, SWHID o URI/URL permanente). Los conjuntos de datos deben cumplir los principios FAIR; en programas de ordenador se valoran las contribuciones a software libre con licencia aprobada por la OSI.
+7. Debe concretarse la aportación específica de la persona solicitante en caso de coautoría, conforme a la taxonomía CRediT, y declararse el uso de inteligencia artificial generativa cuando afecte al contenido original.
+8. Todas las aportaciones deben estar publicadas o registradas dentro de los años sometidos a evaluación.`;
+
+/* ==========================================================================
+   Estado
+   ========================================================================== */
+const LS_KEY = 'ia_openai_key';
+const LS_STATE = 'meritoria_state';
+
+let S = {
+  cfg:{ nombre:'', orcid:'', inst:'', area:'', campo:'4', ini:'', fin:'', criterios:'', soloTexto:false, limite:2000, model:'gpt-4o-mini' },
+  aps:[],
+  conjunto:'',
+  openalexAuthor:null
+};
+let filtro = 'todas';
+
+function save(){ try{ localStorage.setItem(LS_STATE, JSON.stringify(S)); }catch(e){ toast('No se ha podido guardar en este navegador'); } }
+function load(){
+  try{ const r = localStorage.getItem(LS_STATE); if(r) S = Object.assign(S, JSON.parse(r)); }catch(e){}
+  S.aps = (S.aps||[]).map(a => Object.assign({
+    credit:[], slot:'ninguna', clase:'ordinaria', tipo:'articulo', narrativa:'', critica:''
+  }, a));
+  if(!Array.isArray(S.aps)) S.aps = [];
+}
+function uid(){ return 'a'+Math.random().toString(36).slice(2,9); }
+
+/* ==========================================================================
+   Utilidades de interfaz
+   ========================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let toastT;
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),3400); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function busy(btn,on,txt){
+  if(on){ btn.dataset.html=btn.innerHTML; btn.innerHTML='<span class="spin"></span>'+(txt||'Trabajando'); btn.disabled=true; }
+  else { btn.innerHTML=btn.dataset.html||btn.innerHTML; btn.disabled=false; }
+}
+function openModal(html){ $('#modalBox').innerHTML=html; $('#modal').classList.add('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); }
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+$$('nav button').forEach(b=>b.addEventListener('click',()=>{
+  $$('nav button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  $$('.view').forEach(v=>v.classList.remove('active'));
+  $('#v-'+b.dataset.view).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(b.dataset.view==='seleccion') renderRank();
+  if(b.dataset.view==='narrativa') renderNarr();
+  if(b.dataset.view==='auditoria') renderAudit();
+  if(b.dataset.view==='memoria') renderMemoria();
+}));
+
+/* ==========================================================================
+   Recuperación de metadatos: OpenAlex + Crossref
+   ========================================================================== */
+const OA = 'https://api.openalex.org';
+const MAILTO = 'mailto=meritoria@umh.es';
+
+function cleanDoi(d){
+  return String(d||'').trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').replace(/^doi:/i,'').toLowerCase();
+}
+
+async function fetchOpenAlexByDoi(doi){
+  const r = await fetch(`${OA}/works/doi:${encodeURIComponent(doi)}?${MAILTO}`);
+  if(!r.ok) return null;
+  return r.json();
+}
+async function fetchCrossref(doi){
+  try{
+    const r = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
+    if(!r.ok) return null;
+    const j = await r.json(); return j.message;
+  }catch(e){ return null; }
+}
+async function fetchAuthorByOrcid(orcid){
+  const o = String(orcid||'').trim().replace(/^https?:\/\/orcid\.org\//i,'');
+  if(!/^\d{4}-\d{4}-\d{4}-\d{3}[\dXx]$/.test(o)) return null;
+  try{
+    const r = await fetch(`${OA}/authors/https://orcid.org/${o}?${MAILTO}`);
+    if(!r.ok) return null;
+    return r.json();
+  }catch(e){ return null; }
+}
+
+/* Citas excluyendo autocitas: recorre hasta 400 trabajos citantes */
+async function contarAutocitas(workId, authorId){
+  if(!workId || !authorId) return null;
+  const id = workId.replace('https://openalex.org/','');
+  let self=0, total=0, cursor='*', pages=0;
+  try{
+    while(cursor && pages<2){
+      const u = `${OA}/works?filter=cites:${id}&per-page=200&cursor=${cursor}&select=id,authorships&${MAILTO}`;
+      const r = await fetch(u); if(!r.ok) break;
+      const j = await r.json();
+      (j.results||[]).forEach(w=>{
+        total++;
+        const mine = (w.authorships||[]).some(a => a.author && a.author.id === authorId);
+        if(mine) self++;
+      });
+      cursor = j.meta && j.meta.next_cursor; pages++;
+      if(!j.results || j.results.length<200) break;
+    }
+    return { revisadas: total, autocitas: self };
+  }catch(e){ return null; }
+}
+
+function mapOpenAlex(w, cr){
+  const src = (w.primary_location && w.primary_location.source) || {};
+  const autores = (w.authorships||[]).map(a => (a.author && a.author.display_name) || '');
+  const oa = w.open_access || {};
+  return {
+    titulo: w.display_name || (cr && cr.title && cr.title[0]) || '',
+    autores: autores.join('; '),
+    nAutores: autores.length || null,
+    medio: src.display_name || (cr && cr['container-title'] && cr['container-title'][0]) || '',
+    editorial: src.host_organization_name || (cr && cr.publisher) || '',
+    anio: w.publication_year || null,
+    tipoOA: w.type || '',
+    citas: typeof w.cited_by_count === 'number' ? w.cited_by_count : null,
+    fwci: (typeof w.fwci === 'number') ? w.fwci : null,
+    percentil: (w.citation_normalized_percentile && typeof w.citation_normalized_percentile.value === 'number')
+                 ? Math.round(w.citation_normalized_percentile.value*1000)/10 : null,
+    oaEstado: oa.oa_status || '',
+    oaUrl: oa.oa_url || '',
+    workId: w.id || '',
+    issn: (src.issn_l || ''),
+    temas: (w.topics||[]).slice(0,3).map(t=>t.display_name).join(', ')
+  };
+}
+</script>
+
+<script>
+/* ==========================================================================
+   Alta y edición de aportaciones
+   ========================================================================== */
+function nuevaAp(base){
+  return Object.assign({
+    id: uid(), doi:'', titulo:'', autores:'', nAutores:null, medio:'', editorial:'', anio:null,
+    tipo:'articulo', clase:'ordinaria', slot:'ninguna',
+    posicion:'', corresponsal:false, credit:[],
+    pid:'', pidTipo:'DOI', repoUrl:'', repoEstado:'',
+    citas:null, fwci:null, percentil:null, autocitas:null, citasRevisadas:null,
+    oaEstado:'', oaUrl:'', workId:'', temas:'', tipoOA:'',
+    contribucion:'', financiacion:'', premios:'', impactoSocial:'', otrosIndicios:'',
+    usaIA:false, iaDetalle:'',
+    narrativa:'', critica:'', verificado:false
+  }, base||{});
+}
+
+async function altaPorDoi(){
+  const doi = cleanDoi($('#doiIn').value);
+  if(!doi){ toast('Escribe un DOI'); return; }
+  if(S.aps.some(a=>a.doi===doi)){ toast('Esa aportación ya está en la lista'); return; }
+  const btn = $('#addDoi'); busy(btn,true,'Buscando');
+  try{
+    const w = await fetchOpenAlexByDoi(doi);
+    const cr = await fetchCrossref(doi);
+    if(!w && !cr){ toast('No se ha encontrado nada con ese DOI'); busy(btn,false); return; }
+    let base = { doi, pid:'https://doi.org/'+doi, pidTipo:'DOI', verificado:true };
+    if(w) Object.assign(base, mapOpenAlex(w, cr));
+    else Object.assign(base, {
+      titulo:(cr.title&&cr.title[0])||'', autores:(cr.author||[]).map(a=>[a.given,a.family].filter(Boolean).join(' ')).join('; '),
+      nAutores:(cr.author||[]).length||null, medio:(cr['container-title']&&cr['container-title'][0])||'',
+      editorial:cr.publisher||'', anio:(cr.issued&&cr.issued['date-parts']&&cr.issued['date-parts'][0][0])||null
+    });
+    base.tipo = inferTipo(base.tipoOA);
+    const ap = nuevaAp(base);
+    if(S.cfg.orcid){
+      const au = S.openalexAuthor || await fetchAuthorByOrcid(S.cfg.orcid);
+      if(au){ S.openalexAuthor = au;
+        const sc = await contarAutocitas(ap.workId, au.id);
+        if(sc){ ap.autocitas = sc.autocitas; ap.citasRevisadas = sc.revisadas; }
+        const idx = (w && (w.authorships||[]).findIndex(a=>a.author && a.author.id===au.id));
+        if(typeof idx === 'number' && idx >= 0){
+          ap.posicion = String(idx+1);
+          const my = w.authorships[idx];
+          ap.corresponsal = !!my.is_corresponding;
+        }
+      }
+    }
+    S.aps.push(ap); save(); $('#doiIn').value=''; renderAps();
+    toast('Aportación añadida — completa tu contribución antes de redactar');
+    editarAp(ap.id);
+  }catch(e){ toast('Error consultando las bases: '+e.message); }
+  busy(btn,false);
+}
+
+function inferTipo(t){
+  const m = { 'article':'articulo','book':'libro','book-chapter':'capitulo','dataset':'dataset',
+              'preprint':'articulo','proceedings-article':'congreso','report':'otro','dissertation':'otro' };
+  return m[t] || 'articulo';
+}
+
+async function importarOrcid(){
+  const btn = $('#importOrcid');
+  if(!S.cfg.orcid){ toast('Añade tu ORCID en Ajustes'); return; }
+  busy(btn,true,'Consultando');
+  try{
+    const au = await fetchAuthorByOrcid(S.cfg.orcid);
+    if(!au){ toast('OpenAlex no reconoce ese ORCID'); busy(btn,false); return; }
+    S.openalexAuthor = au;
+    const ini = S.cfg.ini||1900, fin = S.cfg.fin||2100;
+    const u = `${OA}/works?filter=author.id:${au.id.replace('https://openalex.org/','')},publication_year:${ini}-${fin}&per-page=100&sort=cited_by_count:desc&${MAILTO}`;
+    const r = await fetch(u); const j = await r.json();
+    const res = (j.results||[]).filter(w => !S.aps.some(a=>a.workId===w.id));
+    if(!res.length){ $('#orcidBox').innerHTML = '<div class="notice n-muted" style="margin-top:13px"><i class="ti ti-info-circle"></i>No hay trabajos nuevos en ese rango de años.</div>'; busy(btn,false); return; }
+    $('#orcidBox').innerHTML = `<div class="notice n-info" style="margin-top:13px"><i class="ti ti-list-check"></i>
+      ${res.length} trabajo(s) de ${esc(au.display_name)} entre ${ini} y ${fin}. Marca los que quieras traer.</div>
+      <div style="max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:6px;padding:10px">
+      ${res.map((w,i)=>`<label style="display:flex;gap:9px;font-size:.83rem;font-weight:400;padding:6px 0;border-bottom:1px solid #f2f1ee;align-items:flex-start">
+        <input type="checkbox" class="oaPick" data-i="${i}" style="width:auto;margin-top:3px">
+        <span><b style="font-weight:600">${esc(w.display_name||'(sin título)')}</b><br>
+        <span style="color:var(--muted)">${esc(((w.primary_location||{}).source||{}).display_name||'')} · ${w.publication_year||''} · ${w.cited_by_count||0} citas</span></span></label>`).join('')}
+      </div>
+      <div class="row" style="margin-top:11px"><button class="btn btn-primary btn-sm" id="oaAdd"><i class="ti ti-plus"></i>Añadir seleccionados</button>
+      <button class="btn btn-ghost btn-sm" id="oaCancel">Cancelar</button></div>`;
+    $('#oaCancel').onclick = ()=> $('#orcidBox').innerHTML='';
+    $('#oaAdd').onclick = async ()=>{
+      const picks = $$('.oaPick').filter(c=>c.checked).map(c=>res[+c.dataset.i]);
+      if(!picks.length){ toast('No has marcado ninguno'); return; }
+      const b2 = $('#oaAdd'); busy(b2,true,'Añadiendo');
+      for(const w of picks){
+        const base = mapOpenAlex(w, null);
+        base.doi = cleanDoi(w.doi||'');
+        base.pid = w.doi || ''; base.pidTipo='DOI'; base.verificado=true;
+        base.tipo = inferTipo(base.tipoOA);
+        const ap = nuevaAp(base);
+        const idx = (w.authorships||[]).findIndex(a=>a.author && a.author.id===au.id);
+        if(idx>=0){ ap.posicion=String(idx+1); ap.corresponsal = !!w.authorships[idx].is_corresponding; }
+        const sc = await contarAutocitas(ap.workId, au.id);
+        if(sc){ ap.autocitas=sc.autocitas; ap.citasRevisadas=sc.revisadas; }
+        S.aps.push(ap);
+      }
+      save(); $('#orcidBox').innerHTML=''; renderAps();
+      toast(picks.length+' aportación(es) añadidas');
+    };
+  }catch(e){ toast('Error: '+e.message); }
+  busy(btn,false);
+}
+
+async function refrescarIndicadores(){
+  const btn = $('#refreshAll');
+  const conDoi = S.aps.filter(a=>a.doi);
+  if(!conDoi.length){ toast('No hay aportaciones con DOI'); return; }
+  busy(btn,true,'Actualizando');
+  const au = S.openalexAuthor || (S.cfg.orcid ? await fetchAuthorByOrcid(S.cfg.orcid) : null);
+  if(au) S.openalexAuthor = au;
+  let n=0;
+  for(const ap of conDoi){
+    try{
+      const w = await fetchOpenAlexByDoi(ap.doi);
+      if(!w) continue;
+      const m = mapOpenAlex(w,null);
+      ap.citas=m.citas; ap.fwci=m.fwci; ap.percentil=m.percentil;
+      ap.oaEstado=m.oaEstado; ap.oaUrl=m.oaUrl; ap.workId=m.workId; ap.temas=m.temas;
+      if(au){ const sc = await contarAutocitas(ap.workId, au.id); if(sc){ ap.autocitas=sc.autocitas; ap.citasRevisadas=sc.revisadas; } }
+      n++;
+    }catch(e){}
+  }
+  save(); renderAps(); busy(btn,false); toast(n+' aportación(es) actualizadas');
+}
+
+/* ---------- Formulario ---------- */
+function editarAp(id){
+  const ap = S.aps.find(a=>a.id===id) || nuevaAp();
+  const nuevo = !S.aps.some(a=>a.id===id);
+  openModal(`
+  <h3>${nuevo?'Nueva aportación':'Editar aportación'}</h3>
+  <p class="hint">Lo que escribas en «tu contribución» es la materia prima de la narrativa. Cuanto más concreto, menos genérico será el texto.</p>
+
+  <fieldset><legend>Identificación</legend>
+    <div class="grid">
+      <div><label>Título</label><input type="text" id="f_titulo" value="${esc(ap.titulo)}"></div>
+      <div><label>Autoría completa, en orden de firma</label><input type="text" id="f_autores" value="${esc(ap.autores)}"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Medio de difusión</label><input type="text" id="f_medio" value="${esc(ap.medio)}"></div>
+      <div><label>Editorial</label><input type="text" id="f_editorial" value="${esc(ap.editorial)}"></div>
+      <div><label>Año</label><input type="number" id="f_anio" value="${ap.anio||''}"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Tipo</label><select id="f_tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${ap.tipo===k?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div><label>Clase</label><select id="f_clase"><option value="ordinaria" ${ap.clase==='ordinaria'?'selected':''}>Ordinaria</option><option value="extraordinaria" ${ap.clase==='extraordinaria'?'selected':''}>Extraordinaria</option></select></div>
+      <div><label>Asignación</label><select id="f_slot"><option value="ninguna" ${ap.slot==='ninguna'?'selected':''}>Sin asignar</option><option value="principal" ${ap.slot==='principal'?'selected':''}>Principal</option><option value="sustitutoria" ${ap.slot==='sustitutoria'?'selected':''}>Sustitutoria</option></select></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Identificador persistente y depósito</legend>
+    <div class="grid g3">
+      <div><label>Tipo</label><select id="f_pidTipo">${['DOI','Handle','ARK','SWHID','URI/URL permanente'].map(t=>`<option ${ap.pidTipo===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div style="grid-column:span 2"><label>Identificador</label><input type="text" id="f_pid" value="${esc(ap.pid)}" placeholder="https://doi.org/..."></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Enlace al depósito en repositorio</label><input type="url" id="f_repoUrl" value="${esc(ap.repoUrl)}" placeholder="https://repositorio...."></div>
+      <div><label>Modalidad del depósito</label><select id="f_repoEstado">${['','Acceso abierto','Acceso restringido','Embargado','Solo metadatos'].map(t=>`<option ${ap.repoEstado===t?'selected':''}>${t||'— sin acreditar —'}</option>`).join('')}</select></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Tu papel en el trabajo</legend>
+    <div class="grid g3">
+      <div><label>Posición de firma</label><input type="text" id="f_posicion" value="${esc(ap.posicion)}" placeholder="1"></div>
+      <div><label>Nº de autores</label><input type="number" id="f_nAutores" value="${ap.nAutores||''}"></div>
+      <div style="display:flex;align-items:flex-end"><label style="font-weight:400;font-size:.83rem"><input type="checkbox" id="f_corresponsal" ${ap.corresponsal?'checked':''} style="width:auto;margin-right:7px">Autoría de correspondencia</label></div>
+    </div>
+    <div style="margin-top:12px"><label>Roles CRediT</label>
+      <div class="chips" id="f_credit">${CREDIT.map(c=>`<span class="chip ${ap.credit.includes(c)?'on':''}" data-c="${esc(c)}">${c}</span>`).join('')}</div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Tu contribución y sus indicios</legend>
+    <div class="grid">
+      <div><label>Qué aporta al progreso del conocimiento</label>
+        <textarea id="f_contribucion" placeholder="Qué problema abierto resuelve, qué método introduce, qué resultado no existía antes...">${esc(ap.contribucion)}</textarea></div>
+      <div><label>Proyectos que la financiaron o que derivaron de ella</label><input type="text" id="f_financiacion" value="${esc(ap.financiacion)}" placeholder="PID2021-XXXXXX, contrato con..."></div>
+      <div><label>Premios, traducciones, invitaciones, reseñas</label><input type="text" id="f_premios" value="${esc(ap.premios)}"></div>
+      <div><label>Impacto social</label>
+        <textarea id="f_impactoSocial" placeholder="Uso en políticas públicas, guías clínicas, normativa, transferencia, adopción por profesionales...">${esc(ap.impactoSocial)}</textarea></div>
+      <div><label>Otros indicios</label><input type="text" id="f_otrosIndicios" value="${esc(ap.otrosIndicios)}" placeholder="Proyección internacional, colaboración, datos o código abiertos..."></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Integridad</legend>
+    <label style="font-weight:400;font-size:.83rem"><input type="checkbox" id="f_usaIA" ${ap.usaIA?'checked':''} style="width:auto;margin-right:7px">Se usó IA generativa de forma que afecta al contenido original</label>
+    <div style="margin-top:9px"><label>Declaración</label><input type="text" id="f_iaDetalle" value="${esc(ap.iaDetalle)}" placeholder="Qué herramienta, para qué y con qué supervisión"></div>
+  </fieldset>
+
+  <div class="row end">
+    ${nuevo?'':'<button class="btn btn-danger btn-sm" id="f_del"><i class="ti ti-trash"></i>Eliminar</button>'}
+    <span class="spacer"></span>
+    <button class="btn btn-ghost" id="f_cancel">Cancelar</button>
+    <button class="btn btn-primary" id="f_save"><i class="ti ti-check"></i>Guardar</button>
+  </div>`);
+
+  $$('#f_credit .chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
+  $('#f_cancel').onclick = closeModal;
+  if($('#f_del')) $('#f_del').onclick = ()=>{ if(confirm('¿Eliminar esta aportación?')){ S.aps=S.aps.filter(a=>a.id!==id); save(); renderAps(); closeModal(); toast('Eliminada'); } };
+  $('#f_save').onclick = ()=>{
+    const g = i => { const el=$('#f_'+i); return el ? (el.type==='checkbox'?el.checked:el.value) : ''; };
+    Object.assign(ap,{
+      titulo:g('titulo'), autores:g('autores'), medio:g('medio'), editorial:g('editorial'),
+      anio: g('anio')? +g('anio') : null, tipo:g('tipo'), clase:g('clase'), slot:g('slot'),
+      pidTipo:g('pidTipo'), pid:g('pid'), repoUrl:g('repoUrl'),
+      repoEstado: g('repoEstado').startsWith('—') ? '' : g('repoEstado'),
+      posicion:g('posicion'), nAutores: g('nAutores')? +g('nAutores') : null,
+      corresponsal:g('corresponsal'), credit: $$('#f_credit .chip.on').map(c=>c.dataset.c),
+      contribucion:g('contribucion'), financiacion:g('financiacion'), premios:g('premios'),
+      impactoSocial:g('impactoSocial'), otrosIndicios:g('otrosIndicios'),
+      usaIA:g('usaIA'), iaDetalle:g('iaDetalle')
+    });
+    if(nuevo) S.aps.push(ap);
+    save(); renderAps(); closeModal(); toast('Guardada');
+  };
+}
+</script>
+
+<script>
+/* ==========================================================================
+   Puntuación orientativa
+   ========================================================================== */
+function citasNetas(ap){
+  if(ap.citas==null) return null;
+  if(ap.autocitas==null) return ap.citas;
+  return Math.max(0, ap.citas - ap.autocitas);
+}
+function anios(ap){
+  const y = ap.anio || (S.cfg.fin||new Date().getFullYear());
+  return Math.max(1, (new Date().getFullYear()) - y + 1);
+}
+function puntuar(ap){
+  const campo = CAMPOS[S.cfg.campo] || CAMPOS['4'];
+  const d = [];
+
+  // 1. Ajuste al tipo preferente del campo (20)
+  let p1 = campo.pref.includes(ap.tipo) ? 20 : (ap.clase==='extraordinaria' ? 11 : 6);
+  d.push({k:'Tipo preferente del campo', v:p1, max:20});
+
+  // 2. Impacto normalizado (25)
+  let p2, nota2;
+  if(ap.percentil!=null){ p2 = Math.round(ap.percentil/4); nota2 = 'percentil '+ap.percentil; }
+  else if(ap.fwci!=null){ p2 = Math.min(25, Math.round(ap.fwci*11)); nota2='FWCI '+ap.fwci.toFixed(2); }
+  else { p2 = 0; nota2='sin dato normalizado'; }
+  d.push({k:'Impacto normalizado', v:Math.min(25,p2), max:25, nota:nota2});
+
+  // 3. Citas netas por año (15)
+  const cn = citasNetas(ap);
+  let p3 = 0, nota3 = 'sin citas recuperadas';
+  if(cn!=null){ const cpa = cn/anios(ap); p3 = Math.min(15, Math.round(cpa*3)); nota3 = cn+' citas netas'; }
+  d.push({k:'Citas sin autocitas', v:p3, max:15, nota:nota3});
+
+  // 4. Ciencia abierta (15)
+  let p4 = 0; const oaN=[];
+  if(ap.pid){ p4+=5; oaN.push('identificador'); }
+  if(ap.repoUrl){ p4+=5; oaN.push('depósito'); }
+  if(['gold','hybrid','green','diamond'].includes(ap.oaEstado)){ p4+=5; oaN.push('acceso abierto'); }
+  d.push({k:'Ciencia abierta', v:p4, max:15, nota:oaN.join(', ')||'nada acreditado'});
+
+  // 5. Papel en la autoría (15)
+  let p5 = 0; const aN=[];
+  const pos = parseInt(ap.posicion,10);
+  if(pos===1){ p5+=7; aN.push('primera firma'); }
+  else if(pos===2 || (ap.nAutores && pos===ap.nAutores)){ p5+=5; aN.push('posición relevante'); }
+  else if(pos){ p5+=2; }
+  if(ap.corresponsal){ p5+=4; aN.push('correspondencia'); }
+  if(ap.credit.length>=3){ p5+=4; aN.push(ap.credit.length+' roles CRediT'); }
+  else if(ap.credit.length){ p5+=2; }
+  d.push({k:'Papel en la autoría', v:Math.min(15,p5), max:15, nota:aN.join(', ')||'sin concretar'});
+
+  // 6. Narrativa preparada (10)
+  let p6 = 0;
+  if(ap.contribucion && ap.contribucion.length>120) p6+=5; else if(ap.contribucion) p6+=2;
+  if(ap.financiacion) p6+=2;
+  if(ap.impactoSocial) p6+=2;
+  if(ap.premios || ap.otrosIndicios) p6+=1;
+  d.push({k:'Material para la narrativa', v:Math.min(10,p6), max:10});
+
+  const total = d.reduce((s,x)=>s+x.v,0);
+  return { total, detalle:d };
+}
+
+/* ==========================================================================
+   Render: aportaciones
+   ========================================================================== */
+function apCard(ap, rank){
+  const s = puntuar(ap);
+  const cn = citasNetas(ap);
+  const cls = ap.slot==='principal'?'sel-p':(ap.slot==='sustitutoria'?'sel-s':'');
+  const slotTag = ap.slot==='principal' ? '<span class="tag t-ok"><i class="ti ti-star"></i>Principal</span>'
+    : ap.slot==='sustitutoria' ? '<span class="tag" style="background:#fdf6e0;color:#8a6d05"><i class="ti ti-star-half"></i>Sustitutoria</span>' : '';
+  const fuera = ap.anio && S.cfg.ini && S.cfg.fin && (ap.anio < +S.cfg.ini || ap.anio > +S.cfg.fin);
+  return `<div class="ap ${cls}">
+    <div class="ap-head">
+      ${rank!=null?`<div class="ap-slot">${String(rank).padStart(2,'0')}</div>`:''}
+      <div class="ap-body">
+        <div class="ap-title">${esc(ap.titulo||'(sin título)')}</div>
+        <div class="ap-src">${esc(ap.medio||'—')}${ap.anio?' · '+ap.anio:''}${ap.posicion?' · firma '+esc(ap.posicion)+(ap.nAutores?' de '+ap.nAutores:''):''}</div>
+        <div class="chips">
+          <span class="tag t-neutral">${TIPOS[ap.tipo]||ap.tipo}</span>
+          <span class="tag ${ap.clase==='extraordinaria'?'t-ext':'t-ord'}">${ap.clase==='extraordinaria'?'Extraordinaria':'Ordinaria'}</span>
+          ${slotTag}
+          ${fuera?'<span class="tag t-bad"><i class="ti ti-calendar-x"></i>Fuera del tramo</span>':''}
+          ${!ap.pid?'<span class="tag t-bad">Sin identificador</span>':''}
+          ${!ap.repoUrl?'<span class="tag t-bad">Sin depósito</span>':''}
+          ${ap.narrativa?'<span class="tag t-ok"><i class="ti ti-writing"></i>Narrativa lista</span>':''}
+        </div>
+        <div class="ap-metrics">
+          <div class="met ${ap.citas==null?'na':''}"><b>${ap.citas==null?'—':ap.citas}</b><small>Citas</small></div>
+          <div class="met ${cn==null?'na':''}"><b>${cn==null?'—':cn}</b><small>Sin autocitas</small></div>
+          <div class="met ${ap.percentil==null?'na':''}"><b>${ap.percentil==null?'—':ap.percentil}</b><small>Percentil</small></div>
+          <div class="met ${ap.fwci==null?'na':''}"><b>${ap.fwci==null?'—':ap.fwci.toFixed(2)}</b><small>FWCI</small></div>
+          <div class="met ${!ap.oaEstado?'na':''}"><b style="font-size:.8rem">${esc(ap.oaEstado||'—')}</b><small>Acceso</small></div>
+        </div>
+        <div class="ap-actions">
+          <button class="btn btn-ghost btn-sm" onclick="editarAp('${ap.id}')"><i class="ti ti-edit"></i>Editar</button>
+          <select onchange="setSlot('${ap.id}',this.value)" style="width:auto;font-size:.75rem;padding:5px 8px">
+            <option value="ninguna" ${ap.slot==='ninguna'?'selected':''}>Sin asignar</option>
+            <option value="principal" ${ap.slot==='principal'?'selected':''}>Principal</option>
+            <option value="sustitutoria" ${ap.slot==='sustitutoria'?'selected':''}>Sustitutoria</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="verDesglose('${ap.id}')"><i class="ti ti-chart-bar"></i>Desglose</button>
+          ${ap.doi?`<a class="btn btn-ghost btn-sm" href="https://doi.org/${esc(ap.doi)}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>DOI</a>`:''}
+        </div>
+      </div>
+      <div class="score">${s.total}<small>de 100</small><div class="bar"><i style="width:${s.total}%"></i></div></div>
+    </div>
+  </div>`;
+}
+
+function setSlot(id,v){ const a=S.aps.find(x=>x.id===id); if(a){ a.slot=v; save(); renderAps(); renderHeader(); } }
+
+function verDesglose(id){
+  const ap = S.aps.find(a=>a.id===id); const s = puntuar(ap);
+  openModal(`<h3>Desglose de la puntuación</h3><p class="hint">${esc(ap.titulo)}</p>
+    <table><thead><tr><th>Criterio</th><th>Detalle</th><th style="text-align:right">Puntos</th></tr></thead><tbody>
+    ${s.detalle.map(d=>`<tr><td><b>${d.k}</b></td><td style="color:var(--muted)">${esc(d.nota||'')}</td><td class="num" style="text-align:right">${d.v} / ${d.max}</td></tr>`).join('')}
+    <tr><td colspan="2"><b>Total</b></td><td class="num" style="text-align:right"><b>${s.total} / 100</b></td></tr>
+    </tbody></table>
+    <div class="notice n-muted" style="margin-top:16px"><i class="ti ti-info-circle"></i>Es una heurística propia para ordenar candidatas, no el baremo de la comisión. La resolución exige un uso responsable de los indicadores: prevalece siempre el contenido.</div>
+    <div class="row end"><button class="btn btn-ghost" onclick="closeModal()">Cerrar</button></div>`);
+}
+
+function renderAps(){
+  const list = S.aps.filter(a=>{
+    if(filtro==='todas') return true;
+    if(filtro==='extraordinaria') return a.clase==='extraordinaria';
+    return a.slot===filtro;
+  }).sort((a,b)=>puntuar(b).total-puntuar(a).total);
+  $('#apList').innerHTML = list.length ? list.map(a=>apCard(a)).join('')
+    : `<div class="card"><div class="empty"><i class="ti ti-stack-2"></i>
+       <p>${S.aps.length?'Ninguna aportación coincide con este filtro.':'Todavía no has cargado aportaciones. Empieza por un DOI o trae tus trabajos del tramo desde ORCID.'}</p></div></div>`;
+  $('#nAp').textContent = S.aps.length;
+  renderHeader();
+}
+
+function renderHeader(){
+  const p = S.aps.filter(a=>a.slot==='principal').length;
+  const s = S.aps.filter(a=>a.slot==='sustitutoria').length;
+  const e = S.aps.filter(a=>a.slot!=='ninguna' && a.clase==='extraordinaria').length;
+  const campo = CAMPOS[S.cfg.campo] || CAMPOS['4'];
+  $('#hPrin').innerHTML = p+'<span style="color:#75736e">/5</span>';
+  $('#hSust').innerHTML = s+'<span style="color:#75736e">/2</span>';
+  $('#hExt').textContent = e+'/'+campo.maxExt;
+  $('#hExtWrap').className = e>campo.maxExt ? 'bad' : (e?'good':'');
+  const av = auditar().filter(x=>x.st==='fail').length;
+  $('#hAviso').textContent = av || '—';
+  $('#hAvisoWrap').className = av ? 'bad' : 'good';
+}
+
+/* ==========================================================================
+   Selección
+   ========================================================================== */
+function renderRank(){
+  const ord = [...S.aps].sort((a,b)=>puntuar(b).total-puntuar(a).total);
+  $('#rankList').innerHTML = ord.length ? ord.map((a,i)=>apCard(a,i+1)).join('')
+    : `<div class="card"><div class="empty"><i class="ti ti-list-numbers"></i><p>Carga primero tus aportaciones.</p></div></div>`;
+  const campo = CAMPOS[S.cfg.campo] || CAMPOS['4'];
+  const sel = S.aps.filter(a=>a.slot!=='ninguna');
+  const ext = sel.filter(a=>a.clase==='extraordinaria').length;
+  let av = '';
+  if(ext>campo.maxExt) av += `<div class="notice n-warn"><i class="ti ti-alert-triangle"></i>Has asignado ${ext} aportaciones extraordinarias y el campo ${esc(campo.n)} admite un máximo de ${campo.maxExt}.</div>`;
+  const noPref = sel.filter(a=>!campo.pref.includes(a.tipo) && a.clase==='ordinaria');
+  if(noPref.length) av += `<div class="notice n-warn"><i class="ti ti-alert-triangle"></i>${noPref.length} aportación(es) ordinarias no son del tipo preferente en tu campo. Reclasifícalas como extraordinarias o justifica su relevancia excepcional.</div>`;
+  $('#selAviso').innerHTML = av;
+}
+
+function autoSeleccion(){
+  const campo = CAMPOS[S.cfg.campo] || CAMPOS['4'];
+  const ord = [...S.aps].sort((a,b)=>puntuar(b).total-puntuar(a).total);
+  S.aps.forEach(a=>a.slot='ninguna');
+  let ext=0, prin=0, sust=0;
+  for(const a of ord){
+    const esExt = a.clase==='extraordinaria';
+    if(esExt && ext>=campo.maxExt) continue;
+    if(prin<5){ a.slot='principal'; prin++; if(esExt) ext++; }
+    else if(sust<2){ a.slot='sustitutoria'; sust++; if(esExt) ext++; }
+    else break;
+  }
+  save(); renderRank(); renderAps();
+  toast(`${prin} principales y ${sust} sustitutorias asignadas`);
+}
+
+/* ==========================================================================
+   Llamadas a OpenAI
+   ========================================================================== */
+async function ai(system, user, maxTokens){
+  const key = localStorage.getItem(LS_KEY);
+  if(!key) throw new Error('Falta la clave de OpenAI. Añádela en Ajustes.');
+  const r = await fetch('https://api.openai.com/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body: JSON.stringify({
+      model: S.cfg.model || 'gpt-4o-mini',
+      messages:[{role:'system',content:system},{role:'user',content:user}],
+      temperature: 0.35,
+      max_tokens: maxTokens || 1400
+    })
+  });
+  if(!r.ok){
+    const t = await r.text();
+    throw new Error(r.status===401?'La clave de OpenAI no es válida':'API: '+t.slice(0,180));
+  }
+  const j = await r.json();
+  return (j.choices && j.choices[0] && j.choices[0].message.content || '').trim();
+}
+
+function criteriosVigentes(){
+  const campo = CAMPOS[S.cfg.campo] || CAMPOS['4'];
+  if(S.cfg.soloTexto && S.cfg.criterios) return S.cfg.criterios;
+  return CRITERIOS_BASE + `\n\nCampo de evaluación: ${campo.n}\nMáximo de aportaciones extraordinarias: ${campo.maxExt}\n${campo.nota}` +
+         (S.cfg.criterios ? `\n\nTexto adicional aportado por la persona solicitante:\n${S.cfg.criterios}` : '');
+}
+
+function datosVerificados(ap){
+  const cn = citasNetas(ap);
+  const o = {
+    titulo: ap.titulo, medio: ap.medio, editorial: ap.editorial, anio: ap.anio,
+    tipo: TIPOS[ap.tipo], clase: ap.clase,
+    posicion_de_firma: ap.posicion || null, numero_de_autores: ap.nAutores,
+    autoria_de_correspondencia: ap.corresponsal,
+    roles_CRediT: ap.credit,
+    identificador_persistente: ap.pid ? (ap.pidTipo+': '+ap.pid) : null,
+    deposito_en_repositorio: ap.repoUrl ? (ap.repoEstado||'depositado')+' — '+ap.repoUrl : null,
+    citas_totales: ap.citas, autocitas_detectadas: ap.autocitas,
+    citas_excluyendo_autocitas: cn,
+    citas_revisadas_para_el_calculo: ap.citasRevisadas,
+    percentil_de_citacion_normalizado: ap.percentil,
+    FWCI: ap.fwci, estado_de_acceso_abierto: ap.oaEstado || null,
+    temas_openalex: ap.temas || null
+  };
+  Object.keys(o).forEach(k=>{ if(o[k]===null||o[k]===''||o[k]===undefined||(Array.isArray(o[k])&&!o[k].length)) delete o[k]; });
+  return o;
+}
+
+const SYS_NARR = `Eres un asesor de la oficina de investigación de una universidad española. Redactas el apartado "indicios de relevancia e impacto" de una aportación presentada a la convocatoria de sexenios de investigación de la CNEAI.
+
+Reglas estrictas:
+- Solo puedes usar cifras, nombres y hechos que aparezcan en los datos que se te entregan. Nunca inventes citas, cuartiles, factores de impacto, posiciones en categoría, premios ni proyectos.
+- Si falta un dato que la narrativa necesita, escribe literalmente [completar: qué falta] en su lugar.
+- No uses el factor de impacto bruto de la revista como argumento principal. Prioriza indicadores normalizados (percentil, FWCI) y citas excluyendo autocitas. La indexación es un argumento complementario, nunca automático.
+- Escribe en español, en primera persona del singular, en prosa continua sin encabezados ni viñetas ni markdown.
+- Estructura implícita: qué problema aborda y qué aporta al progreso del conocimiento; evidencia de impacto científico contextualizada; impacto social si existe; tu aportación específica según CRediT; y el cumplimiento de ciencia abierta.
+- Tono sobrio y verificable. Nada de adjetivación publicitaria ni de fórmulas como "sin duda" o "de gran relevancia".
+- Devuelve únicamente el texto de la narrativa.`;
+
+async function redactar(ap, btn){
+  const limite = S.cfg.limite || 2000;
+  const user = `CRITERIOS DE LA CONVOCATORIA
+${criteriosVigentes()}
+
+DATOS VERIFICADOS DE LA APORTACIÓN (recuperados de OpenAlex y Crossref o introducidos por la persona solicitante)
+${JSON.stringify(datosVerificados(ap), null, 1)}
+
+LO QUE LA PERSONA SOLICITANTE APORTA SOBRE EL TRABAJO
+Contribución al conocimiento: ${ap.contribucion || '(no facilitado)'}
+Financiación asociada: ${ap.financiacion || '(no facilitado)'}
+Premios, traducciones, reseñas, invitaciones: ${ap.premios || '(no facilitado)'}
+Impacto social: ${ap.impactoSocial || '(no facilitado)'}
+Otros indicios: ${ap.otrosIndicios || '(no facilitado)'}
+Uso de IA generativa: ${ap.usaIA ? (ap.iaDetalle||'declarado sin detalle') : 'no'}
+
+Redacta la narrativa en un máximo de ${limite} caracteres.`;
+  const txt = await ai(SYS_NARR, user, Math.ceil(limite/2.2));
+  ap.narrativa = txt; ap.critica=''; save();
+  return txt;
+}
+
+const SYS_CRIT = `Eres un revisor escéptico de una comisión de evaluación de sexenios. Recibes una narrativa de indicios de relevancia e impacto y los datos verificados de los que procede.
+
+Señala, en un máximo de seis puntos breves y en español:
+- afirmaciones sin respaldo en los datos entregados,
+- cifras que no coinciden con los datos,
+- apoyo indebido en el factor de impacto bruto o en la mera indexación,
+- huecos de los criterios que la narrativa no cubre,
+- adjetivación vacía.
+Si no hay problemas en alguna categoría, no la menciones. Si la narrativa está bien, dilo en una línea. Sin markdown, una línea por punto empezando por un guion.`;
+
+async function criticar(ap){
+  const user = `DATOS VERIFICADOS\n${JSON.stringify(datosVerificados(ap),null,1)}\n\nCRITERIOS\n${criteriosVigentes()}\n\nNARRATIVA A REVISAR\n${ap.narrativa}`;
+  const txt = await ai(SYS_CRIT, user, 700);
+  ap.critica = txt; save();
+  return txt;
+}
+</script>
+
+<script>
+/* ==========================================================================
+   Narrativa
+   ========================================================================== */
+function seleccionadas(){
+  const ord = {principal:0, sustitutoria:1};
+  return S.aps.filter(a=>a.slot!=='ninguna')
+              .sort((a,b)=> (ord[a.slot]-ord[b.slot]) || (puntuar(b).total-puntuar(a).total));
+}
+
+function renderNarr(){
+  const sel = seleccionadas();
+  if(!sel.length){
+    $('#narrList').innerHTML = `<div class="card"><div class="empty"><i class="ti ti-writing"></i>
+      <p>Asigna primero cinco aportaciones principales en la pestaña de selección.</p></div></div>`;
+    return;
+  }
+  const lim = S.cfg.limite || 2000;
+  $('#narrList').innerHTML = sel.map((ap,i)=>{
+    const n = (ap.narrativa||'').length;
+    return `<div class="card">
+      <div class="row" style="align-items:flex-start;margin-bottom:12px">
+        <div style="flex:1;min-width:0">
+          <div class="eyebrow">${ap.slot==='principal'?'Aportación principal '+(i+1):'Sustitutoria'}</div>
+          <div class="ap-title">${esc(ap.titulo||'(sin título)')}</div>
+          <div class="ap-src">${esc(ap.medio||'—')}${ap.anio?' · '+ap.anio:''}</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="genUno('${ap.id}',this)"><i class="ti ti-sparkles"></i>${ap.narrativa?'Rehacer':'Redactar'}</button>
+      </div>
+      <div class="narr" contenteditable="true" spellcheck="true" data-id="${ap.id}"
+           oninput="onNarrEdit(this)">${esc(ap.narrativa||'')}</div>
+      <div class="counter ${n>lim?'over':''}" id="cnt-${ap.id}">${n} / ${lim} caracteres</div>
+      <div class="row" style="margin-top:9px">
+        <button class="btn btn-ghost btn-sm" onclick="critUno('${ap.id}',this)"><i class="ti ti-eye-exclamation"></i>Revisar como lo haría la comisión</button>
+        <button class="btn btn-ghost btn-sm" onclick="copiar('${ap.id}')"><i class="ti ti-copy"></i>Copiar</button>
+      </div>
+      ${ap.critica?`<div class="crit"><b>Revisión crítica</b><br>${esc(ap.critica).replace(/\n/g,'<br>')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function onNarrEdit(el){
+  const ap = S.aps.find(a=>a.id===el.dataset.id); if(!ap) return;
+  ap.narrativa = el.innerText;
+  const lim = S.cfg.limite || 2000;
+  const c = $('#cnt-'+ap.id);
+  c.textContent = ap.narrativa.length+' / '+lim+' caracteres';
+  c.classList.toggle('over', ap.narrativa.length>lim);
+  clearTimeout(el._t); el._t = setTimeout(save, 600);
+}
+
+async function genUno(id, btn){
+  const ap = S.aps.find(a=>a.id===id); if(!ap) return;
+  if(!ap.contribucion){
+    if(!confirm('No has descrito qué aporta este trabajo al progreso del conocimiento. Sin eso el texto será genérico y quedará lleno de [completar]. ¿Redactar igualmente?')) return;
+  }
+  busy(btn,true,'Redactando');
+  try{ await redactar(ap,btn); renderNarr(); toast('Narrativa redactada — revísala antes de usarla'); }
+  catch(e){ toast(e.message); }
+  busy(btn,false);
+}
+
+async function critUno(id, btn){
+  const ap = S.aps.find(a=>a.id===id); if(!ap) return;
+  if(!ap.narrativa){ toast('Redacta primero la narrativa'); return; }
+  busy(btn,true,'Revisando');
+  try{ await criticar(ap); renderNarr(); }
+  catch(e){ toast(e.message); }
+  busy(btn,false);
+}
+
+function copiar(id){
+  const ap = S.aps.find(a=>a.id===id);
+  navigator.clipboard.writeText(ap.narrativa||'').then(()=>toast('Copiado'),()=>toast('No se ha podido copiar'));
+}
+
+async function generarTodas(){
+  const btn = $('#genAll');
+  const pend = seleccionadas().filter(a=>!a.narrativa);
+  if(!pend.length){ toast('No hay narrativas pendientes'); return; }
+  busy(btn,true,'Redactando 0/'+pend.length);
+  let n=0;
+  for(const ap of pend){
+    try{ await redactar(ap); n++; btn.innerHTML='<span class="spin"></span>Redactando '+n+'/'+pend.length; }
+    catch(e){ toast(e.message); break; }
+  }
+  busy(btn,false); renderNarr(); toast(n+' narrativa(s) redactadas');
+}
+
+async function revisarConjunto(){
+  const btn = $('#aiConjunto');
+  const sel = seleccionadas();
+  if(sel.length<2){ toast('Asigna primero las aportaciones'); return; }
+  busy(btn,true,'Analizando');
+  try{
+    const sys = `Eres asesor de investigación en una universidad española. Analizas el CONJUNTO de aportaciones que una persona presenta a un sexenio, no cada una por separado.
+En español, sin markdown, en tres párrafos cortos: (1) qué línea de investigación coherente dibujan y si se sostiene como trayectoria; (2) qué debilita el conjunto (dependencia de un solo coautor o revista, tipos poco valorados en el campo, aportaciones sin impacto acreditado, desequilibrio de años); (3) qué haría un evaluador escéptico con este expediente y qué cambiaría antes de enviarlo. Solo puedes usar los datos entregados.`;
+    const user = `CRITERIOS\n${criteriosVigentes()}\n\nCONJUNTO (${sel.length} aportaciones)\n` +
+      sel.map((a,i)=>`${i+1}. [${a.slot}] ${JSON.stringify(datosVerificados(a))}\n   Contribución declarada: ${a.contribucion||'(no facilitada)'}`).join('\n');
+    S.conjunto = await ai(sys, user, 900); save();
+    $('#conjuntoBox').style.display='block';
+    $('#conjuntoTxt').textContent = S.conjunto;
+  }catch(e){ toast(e.message); }
+  busy(btn,false);
+}
+
+/* ==========================================================================
+   Auditoría
+   ========================================================================== */
+function auditar(){
+  const out = [];
+  const campo = CAMPOS[S.cfg.campo] || CAMPOS['4'];
+  const prin = S.aps.filter(a=>a.slot==='principal');
+  const sust = S.aps.filter(a=>a.slot==='sustitutoria');
+  const sel = [...prin,...sust];
+
+  out.push(prin.length===5
+    ? {st:'pass', t:'Cinco aportaciones principales', d:'El expediente tiene el número previsto.'}
+    : {st: prin.length>5?'fail':'warn', t:`${prin.length} aportaciones principales`,
+       d: prin.length>5 ? 'Sobran aportaciones: la convocatoria prevé cinco.'
+        : 'La convocatoria prevé cinco. Un número menor solo se admite por relevancia extraordinaria o por permisos y bajas debidamente justificados.'});
+
+  out.push(sust.length<=2
+    ? {st:'pass', t:`${sust.length} sustitutorias`, d:'Dentro del máximo de dos.'}
+    : {st:'fail', t:`${sust.length} sustitutorias`, d:'El máximo es de dos.'});
+
+  const ext = sel.filter(a=>a.clase==='extraordinaria').length;
+  out.push(ext<=campo.maxExt
+    ? {st:'pass', t:`${ext} extraordinarias de ${campo.maxExt} permitidas`, d:campo.n}
+    : {st:'fail', t:`${ext} extraordinarias`, d:`El campo ${campo.n} admite un máximo de ${campo.maxExt}.`});
+
+  const fuera = sel.filter(a=>a.anio && S.cfg.ini && S.cfg.fin && (a.anio<+S.cfg.ini || a.anio>+S.cfg.fin));
+  out.push(!fuera.length
+    ? {st:'pass', t:'Todas dentro del tramo', d:`Publicadas entre ${S.cfg.ini||'—'} y ${S.cfg.fin||'—'}.`}
+    : {st:'fail', t:`${fuera.length} fuera del tramo`, d:fuera.map(a=>`${a.anio}: ${a.titulo}`).join(' · ').slice(0,180)});
+
+  const sinPid = sel.filter(a=>!a.pid);
+  out.push(!sinPid.length && sel.length
+    ? {st:'pass', t:'Identificador persistente en todas', d:'DOI, Handle, ARK, SWHID o URI permanente.'}
+    : {st:'fail', t:`${sinPid.length} sin identificador persistente`, d:'Es obligatorio presentarlo para cada aportación.'});
+
+  const sinRepo = sel.filter(a=>!a.repoUrl);
+  out.push(!sinRepo.length && sel.length
+    ? {st:'pass', t:'Depósito acreditado en todas', d:'Puede ser abierto, restringido, embargado o solo metadatos.'}
+    : {st:'fail', t:`${sinRepo.length} sin depósito acreditado`, d:'Se requiere el depósito de la versión aceptada en un repositorio institucional, temático o generalista.'});
+
+  const sinCredit = sel.filter(a=>!a.credit.length && (a.nAutores||0)>1);
+  out.push(!sinCredit.length
+    ? {st:'pass', t:'Aportación específica concretada', d:'Los trabajos en coautoría llevan roles CRediT.'}
+    : {st:'warn', t:`${sinCredit.length} sin roles CRediT`, d:'En coautoría hay que concretar la aportación propia según la taxonomía CRediT.'});
+
+  const iaSinDetalle = sel.filter(a=>a.usaIA && !a.iaDetalle);
+  if(iaSinDetalle.length) out.push({st:'warn', t:`${iaSinDetalle.length} con IA generativa sin declarar`, d:'Si la IA afecta al contenido original debe declararse de forma explícita.'});
+
+  const sinNarr = sel.filter(a=>!a.narrativa);
+  out.push(!sinNarr.length && sel.length
+    ? {st:'pass', t:'Narrativa redactada en todas', d:'Revisada y firmada por ti.'}
+    : {st:'warn', t:`${sinNarr.length} sin narrativa`, d:'Los indicios de relevancia e impacto son la referencia de la evaluación.'});
+
+  const lim = S.cfg.limite||2000;
+  const largas = sel.filter(a=>(a.narrativa||'').length>lim);
+  if(largas.length) out.push({st:'warn', t:`${largas.length} narrativa(s) por encima del límite`, d:`Has fijado ${lim} caracteres.`});
+
+  const sinImpacto = sel.filter(a=>a.percentil==null && a.fwci==null && !a.impactoSocial && !a.premios);
+  if(sinImpacto.length) out.push({st:'warn', t:`${sinImpacto.length} sin evidencia de impacto`, d:'Solo son valorables las aportaciones que presentan impacto científico o social acreditado.'});
+
+  const medios = {}; sel.forEach(a=>{ if(a.medio) medios[a.medio]=(medios[a.medio]||0)+1; });
+  const rep = Object.entries(medios).filter(([,n])=>n>=3);
+  if(rep.length) out.push({st:'warn', t:'Concentración en un mismo medio', d:rep.map(([m,n])=>`${m}: ${n} aportaciones`).join(' · ')});
+
+  return out;
+}
+
+function renderAudit(){
+  const a = auditar();
+  const fails = a.filter(x=>x.st==='fail').length, warns = a.filter(x=>x.st==='warn').length;
+  $('#auditGlobal').innerHTML =
+    (fails ? `<div class="notice n-warn"><i class="ti ti-alert-triangle"></i>${fails} requisito(s) sin cumplir y ${warns} aviso(s).</div>`
+     : warns ? `<div class="notice n-info"><i class="ti ti-info-circle"></i>Requisitos formales cubiertos. Quedan ${warns} aviso(s) por revisar.</div>`
+     : `<div class="notice n-ok"><i class="ti ti-circle-check"></i>Sin incidencias en las comprobaciones que hace esta herramienta.</div>`) +
+    a.map(x=>`<div class="check">
+      <i class="ti ${x.st==='pass'?'ti-circle-check pass':x.st==='fail'?'ti-circle-x fail':'ti-alert-circle warn'}"></i>
+      <div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></div>`).join('');
+  $('#auditList').innerHTML = `<div class="card"><h2><i class="ti ti-list-details"></i>Criterios del campo</h2>
+    <p class="hint">${esc((CAMPOS[S.cfg.campo]||CAMPOS['4']).nota)}</p>
+    <div class="notice n-muted"><i class="ti ti-book"></i>Comprueba siempre el texto vigente en el BOE: los criterios se publican cada año por resolución de la CNEAI y esta herramienta trae los de la resolución de 10 de diciembre de 2025.</div></div>`;
+  renderHeader();
+}
+
+/* ==========================================================================
+   Memoria
+   ========================================================================== */
+function memoriaTexto(){
+  const c = S.cfg, campo = CAMPOS[c.campo]||CAMPOS['4'];
+  const sel = seleccionadas();
+  let t = `MEMORIA DE APORTACIONES — SEXENIO DE INVESTIGACIÓN\n\n`;
+  t += `Solicitante: ${c.nombre||'—'}\nORCID: ${c.orcid||'—'}\nInstitución: ${c.inst||'—'}\nÁrea de conocimiento: ${c.area||'—'}\n`;
+  t += `Campo de evaluación: ${campo.n}\nTramo evaluado: ${c.ini||'—'}–${c.fin||'—'}\n`;
+  t += `Documento de trabajo generado el ${new Date().toLocaleDateString('es-ES')} con MeritorIA. Sin valor oficial.\n\n`;
+  sel.forEach((a,i)=>{
+    const cn = citasNetas(a);
+    t += `${'='.repeat(60)}\n`;
+    t += `${a.slot==='principal'?'APORTACIÓN '+(i+1):'APORTACIÓN SUSTITUTORIA'} — ${a.clase.toUpperCase()}\n\n`;
+    t += `${a.titulo}\n${a.autores||'—'}\n${a.medio||'—'}${a.anio?', '+a.anio:''}${a.editorial?'. '+a.editorial:''}\n`;
+    t += `Tipo: ${TIPOS[a.tipo]}\n`;
+    t += `${a.pidTipo}: ${a.pid||'[completar]'}\n`;
+    t += `Depósito: ${a.repoUrl? (a.repoEstado||'depositado')+' — '+a.repoUrl : '[completar]'}\n`;
+    if(a.posicion) t += `Posición de firma: ${a.posicion}${a.nAutores?' de '+a.nAutores:''}${a.corresponsal?' (autoría de correspondencia)':''}\n`;
+    if(a.credit.length) t += `Roles CRediT: ${a.credit.join(', ')}\n`;
+    const ind=[];
+    if(a.citas!=null) ind.push(`${a.citas} citas`);
+    if(cn!=null && a.autocitas!=null) ind.push(`${cn} excluyendo ${a.autocitas} autocitas`);
+    if(a.percentil!=null) ind.push(`percentil de citación normalizado ${a.percentil}`);
+    if(a.fwci!=null) ind.push(`FWCI ${a.fwci.toFixed(2)}`);
+    if(a.oaEstado) ind.push(`acceso ${a.oaEstado}`);
+    if(ind.length) t += `Indicadores: ${ind.join('; ')}\n`;
+    if(a.usaIA) t += `Uso de IA generativa: ${a.iaDetalle||'declarado'}\n`;
+    t += `\nINDICIOS DE RELEVANCIA E IMPACTO\n${a.narrativa||'[pendiente de redactar]'}\n\n`;
+  });
+  if(S.conjunto) t += `${'='.repeat(60)}\nNOTAS SOBRE EL CONJUNTO (uso interno)\n\n${S.conjunto}\n`;
+  return t;
+}
+
+function renderMemoria(){ $('#memoriaPrev').textContent = memoriaTexto(); }
+
+function descargar(nombre, contenido, tipo){
+  const b = new Blob([contenido], {type:tipo});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement('a'); a.href=u; a.download=nombre; a.click();
+  setTimeout(()=>URL.revokeObjectURL(u), 800);
+}
+
+async function exportarDocx(){
+  if(typeof docx === 'undefined'){ toast('No se ha podido cargar el generador de Word'); return; }
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = docx;
+  const c = S.cfg, campo = CAMPOS[c.campo]||CAMPOS['4'];
+  const sel = seleccionadas();
+  const kids = [
+    new Paragraph({ text:'Memoria de aportaciones — sexenio de investigación', heading:HeadingLevel.HEADING_1 }),
+    new Paragraph({ children:[new TextRun({ text:`${c.nombre||'—'} · ORCID ${c.orcid||'—'}`, size:20, color:'666666' })] }),
+    new Paragraph({ children:[new TextRun({ text:`${c.inst||''} · ${c.area||''}`, size:20, color:'666666' })] }),
+    new Paragraph({ children:[new TextRun({ text:`${campo.n} · tramo ${c.ini||'—'}–${c.fin||'—'}`, size:20, color:'666666' })] }),
+    new Paragraph({ text:'' })
+  ];
+  sel.forEach((a,i)=>{
+    const cn = citasNetas(a);
+    kids.push(new Paragraph({ text: a.slot==='principal'?`Aportación ${i+1}`:'Aportación sustitutoria', heading:HeadingLevel.HEADING_2 }));
+    kids.push(new Paragraph({ children:[new TextRun({ text:a.titulo||'(sin título)', bold:true })] }));
+    kids.push(new Paragraph({ children:[new TextRun({ text:`${a.autores||'—'}`, size:20 })] }));
+    kids.push(new Paragraph({ children:[new TextRun({ text:`${a.medio||'—'}${a.anio?', '+a.anio:''} · ${TIPOS[a.tipo]} · ${a.clase}`, size:20, color:'666666' })] }));
+    kids.push(new Paragraph({ children:[new TextRun({ text:`${a.pidTipo}: ${a.pid||'[completar]'}`, size:20, color:'666666' })] }));
+    kids.push(new Paragraph({ children:[new TextRun({ text:`Depósito: ${a.repoUrl?(a.repoEstado||'depositado')+' — '+a.repoUrl:'[completar]'}`, size:20, color:'666666' })] }));
+    if(a.credit.length) kids.push(new Paragraph({ children:[new TextRun({ text:`Roles CRediT: ${a.credit.join(', ')}`, size:20, color:'666666' })] }));
+    const ind=[];
+    if(a.citas!=null) ind.push(`${a.citas} citas`);
+    if(cn!=null && a.autocitas!=null) ind.push(`${cn} sin autocitas`);
+    if(a.percentil!=null) ind.push(`percentil ${a.percentil}`);
+    if(a.fwci!=null) ind.push(`FWCI ${a.fwci.toFixed(2)}`);
+    if(ind.length) kids.push(new Paragraph({ children:[new TextRun({ text:`Indicadores: ${ind.join('; ')}`, size:20, color:'666666' })] }));
+    kids.push(new Paragraph({ text:'' }));
+    kids.push(new Paragraph({ children:[new TextRun({ text:'Indicios de relevancia e impacto', bold:true, size:22 })] }));
+    (a.narrativa||'[pendiente de redactar]').split('\n').forEach(p=>{
+      kids.push(new Paragraph({ children:[new TextRun({ text:p, size:22 })], alignment:AlignmentType.JUSTIFIED }));
+    });
+    kids.push(new Paragraph({ text:'' }));
+  });
+  const doc = new Document({ sections:[{ children:kids }] });
+  const blob = await Packer.toBlob(doc);
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=u; a.download='memoria-sexenio.docx'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),800);
+  toast('Documento descargado');
+}
+
+/* ==========================================================================
+   Ajustes y arranque
+   ========================================================================== */
+function pintarAjustes(){
+  const c = S.cfg;
+  $('#cCampo').innerHTML = Object.entries(CAMPOS).map(([k,v])=>`<option value="${k}" ${c.campo===k?'selected':''}>${v.n}</option>`).join('');
+  $('#cName').value=c.nombre; $('#cOrcid').value=c.orcid; $('#cInst').value=c.inst; $('#cArea').value=c.area;
+  $('#cIni').value=c.ini; $('#cFin').value=c.fin; $('#cCriterios').value=c.criterios;
+  $('#cSoloTexto').checked=c.soloTexto; $('#cLimite').value=c.limite; $('#model').value=c.model;
+  const k = localStorage.getItem(LS_KEY);
+  if(k){ $('#apiKey').value=k; $('#keyState').textContent='Clave guardada en este navegador.'; }
+  pintarCampoInfo();
+}
+function pintarCampoInfo(){
+  const v = CAMPOS[S.cfg.campo]||CAMPOS['4'];
+  $('#campoInfo').innerHTML = `<i class="ti ti-info-circle"></i><div><b>${esc(v.n)}</b> — máximo ${v.maxExt} aportación(es) extraordinaria(s). ${esc(v.nota)}</div>`;
+}
+function bindAjustes(){
+  const m = { cName:'nombre', cOrcid:'orcid', cInst:'inst', cArea:'area', cIni:'ini', cFin:'fin', cCriterios:'criterios' };
+  Object.entries(m).forEach(([id,k])=>{
+    $('#'+id).addEventListener('input', e=>{ S.cfg[k]=e.target.value; save(); if(k==='ini'||k==='fin') renderHeader(); });
+  });
+  $('#cCampo').addEventListener('change', e=>{ S.cfg.campo=e.target.value; save(); pintarCampoInfo(); renderHeader(); });
+  $('#cSoloTexto').addEventListener('change', e=>{ S.cfg.soloTexto=e.target.checked; save(); });
+  $('#cLimite').addEventListener('input', e=>{ S.cfg.limite=+e.target.value||2000; save(); });
+  $('#model').addEventListener('change', e=>{ S.cfg.model=e.target.value; save(); });
+  $('#saveKey').onclick = ()=>{
+    const v = $('#apiKey').value.trim();
+    if(!v){ localStorage.removeItem(LS_KEY); $('#keyState').textContent='Clave borrada.'; return; }
+    localStorage.setItem(LS_KEY, v); $('#keyState').textContent='Clave guardada en este navegador.'; toast('Clave guardada');
+  };
+  $('#expJson').onclick = ()=> descargar('meritoria-proyecto.json', JSON.stringify(S,null,1), 'application/json');
+  $('#impJson').onclick = ()=> $('#fileJson').click();
+  $('#fileJson').onchange = e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => { try{ S = Object.assign(S, JSON.parse(r.result)); save(); pintarAjustes(); renderAps(); toast('Proyecto importado'); }
+                       catch(err){ toast('El archivo no es un proyecto válido'); } };
+    r.readAsText(f);
+  };
+  $('#wipe').onclick = ()=>{
+    if(!confirm('Se borrarán todas las aportaciones y narrativas de este navegador. La clave de OpenAI se conserva. ¿Continuar?')) return;
+    localStorage.removeItem(LS_STATE);
+    S = { cfg:{ nombre:'', orcid:'', inst:'', area:'', campo:'4', ini:'', fin:'', criterios:'', soloTexto:false, limite:2000, model:'gpt-4o-mini' }, aps:[], conjunto:'', openalexAuthor:null };
+    pintarAjustes(); renderAps(); toast('Todo borrado');
+  };
+}
+
+$('#addDoi').onclick = altaPorDoi;
+$('#doiIn').addEventListener('keydown', e=>{ if(e.key==='Enter') altaPorDoi(); });
+$('#addManual').onclick = ()=> editarAp('nuevo-'+uid());
+$('#importOrcid').onclick = importarOrcid;
+$('#refreshAll').onclick = refrescarIndicadores;
+$('#autoSel').onclick = autoSeleccion;
+$('#aiConjunto').onclick = revisarConjunto;
+$('#genAll').onclick = generarTodas;
+$('#expDocx').onclick = exportarDocx;
+$('#expMd').onclick = ()=> descargar('memoria-sexenio.md', memoriaTexto(), 'text/markdown');
+$('#copyAll').onclick = ()=> navigator.clipboard.writeText(memoriaTexto()).then(()=>toast('Memoria copiada'),()=>toast('No se ha podido copiar'));
+$$('#filtros .chip').forEach(c=>c.onclick=()=>{
+  $$('#filtros .chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); filtro=c.dataset.f; renderAps();
+});
+
+load();
+pintarAjustes();
+bindAjustes();
+renderAps();
+if(S.conjunto){ $('#conjuntoBox').style.display='block'; $('#conjuntoTxt').textContent=S.conjunto; }
+</script>
+</body>
+</html>
